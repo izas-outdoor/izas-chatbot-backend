@@ -223,5 +223,15 @@
     "id": "favoritos_lista_deseos",
     "question": "¿Dónde veo mis productos favoritos? ¿Puedo guardar productos en favoritos o en una lista de deseos con el icono del corazón?",
     "answer": "Nuestra web no tiene sistema de favoritos ni lista de deseos, y no hay icono de corazón para guardar productos. Lo que sí tienes en este chat es el apartado de productos vistos recientemente: en el móvil, en la pestaña «Vistos»; en el ordenador, en el panel lateral que se abre con la flecha del chat."
+  },
+  {
+    "id": "app_movil",
+    "question": "¿Tenéis app para el móvil? ¿Cómo descargo la aplicación de Izas?",
+    "answer": "No, no tenemos una app propia de Izas. Desde el móvil puedes comprar entrando en nuestra web, https://www.izas-outdoor.com, con el navegador."
+  },
+  {
+    "id": "aviso_stock",
+    "question": "Está agotado, ¿podéis avisarme cuando vuelva a haber stock? ¿Cómo activo el aviso de disponibilidad de un producto o talla?",
+    "answer": "Sí. En la página del producto, cuando el artículo está agotado, en la zona del botón de compra aparece el botón «Avísame cuando esté disponible». Púlsalo y deja tu correo para que te enviemos el aviso."
   }
 ]
