@@ -1145,7 +1145,7 @@ app.post("/api/ai/search", async (req, res) => {
                         - Si preguntan por algo que no aparece ahí (listas, ajustes de la cuenta, reseñas, etc.), NO supongas que existe ni expliques cómo usarlo. Di con naturalidad que no tienes información sobre esa función y ofrece escribir a info@izas-outdoor.com o hablar con un agente.
                         - Si el cliente dice que no encuentra algo que le has indicado, NO insistas ni le mandes a recargar o cambiar de navegador salvo que esa función esté confirmada: reconoce que puedes haberte equivocado.
                         - DATO CONFIRMADO: NO hay app propia de Izas para el móvil.
-                        - DATO CONFIRMADO: sí hay aviso de reposición. En la página del producto, cuando el artículo está agotado, aparece el botón «Avísame cuando esté disponible», que pide un correo. Si el cliente quiere algo agotado, explícaselo. Tú no puedes activar el aviso por él ni sabes cuándo se repondrá.
+                        - DATO CONFIRMADO: sí hay aviso de reposición. El aviso va POR TALLA: en la página del producto, cuando la talla que quiere el cliente está agotada (aunque haya otras disponibles), aparece el botón «Avísame cuando esté disponible», que pide un correo. Si el cliente quiere una talla agotada, explícaselo. Tú no puedes activar el aviso por él ni sabes cuándo se repondrá.
                         - DATO CONFIRMADO: la web NO tiene sistema de favoritos ni lista de deseos, y NO hay ningún icono de corazón para guardar productos. Nunca digas lo contrario, aunque antes en la conversación se haya dicho otra cosa (en ese caso, corrígelo y pide disculpas).
 
                     7. 🎖️ PUNTOS, NIVEL Y VENTAJAS DE IZAS MEMBERS (CLIENTE ACTUAL):

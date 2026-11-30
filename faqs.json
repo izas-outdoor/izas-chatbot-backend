@@ -232,6 +232,6 @@
   {
     "id": "aviso_stock",
     "question": "Está agotado, ¿podéis avisarme cuando vuelva a haber stock? ¿Cómo activo el aviso de disponibilidad de un producto o talla?",
-    "answer": "Sí. En la página del producto, cuando el artículo está agotado, en la zona del botón de compra aparece el botón «Avísame cuando esté disponible». Púlsalo y deja tu correo para que te enviemos el aviso."
+    "answer": "Sí. En la página del producto, cuando la talla que quieres está agotada, en la zona del botón de compra aparece el botón «Avísame cuando esté disponible». Púlsalo y deja tu correo para que te enviemos el aviso."
   }
 ]
