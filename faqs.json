@@ -218,5 +218,10 @@
     "id": "recogida_en_tienda",
     "question": "¿Puedo recibir, recoger o enviar un pedido online a una tienda física de Izas? ¿Hay recogida en tienda (click & collect), entrega en tienda o puntos de recogida?",
     "answer": "No, de momento no ofrecemos recogida de pedidos online en nuestras tiendas físicas ni en puntos de recogida: solo se pueden recibir mediante envío a la dirección que indiques al comprar. Lo que sí puedes hacer en cualquiera de nuestras tiendas oficiales es devolver gratis un pedido online."
+  },
+  {
+    "id": "favoritos_lista_deseos",
+    "question": "¿Dónde veo mis productos favoritos? ¿Puedo guardar productos en favoritos o en una lista de deseos con el icono del corazón?",
+    "answer": "Nuestra web no tiene sistema de favoritos ni lista de deseos, y no hay icono de corazón para guardar productos. Lo que sí tienes en este chat es el apartado de productos vistos recientemente: en el móvil, en la pestaña «Vistos»; en el ordenador, en el panel lateral que se abre con la flecha del chat."
   }
 ]
