@@ -286,6 +286,18 @@ function formatSizeGuide(guide) {
     }).join(" | ");
 }
 
+// Símbolos de lavado del producto -> lista de instrucciones ("Lavar a máquina a
+// 30 °C máx.", "No usar lejía"...). Solo usamos el nombre: el código es un
+// carácter de una fuente de símbolos y el pictograma una imagen, y el modelo no
+// puede interpretar ninguno de los dos.
+function parseWashCare(metafield) {
+    const nodes = metafield?.references?.nodes;
+    if (!Array.isArray(nodes)) return [];
+    return nodes
+        .map(node => (node?.fields || []).find(f => f.key === "nombre")?.value?.trim())
+        .filter(Boolean);
+}
+
 // Cálculo matemático para ver similitud entre vectores (Búsqueda Semántica)
 function cosineSimilarity(a, b) {
     return a.reduce((acc, val, i) => acc + val * b[i], 0);
@@ -384,6 +396,10 @@ async function getAllProducts() {
             sizeGuide: metafield(namespace: "custom", key: "plantilla_de_tallas") {
               reference { ... on Metaobject { fields { key value } } }
             }
+            # CUIDADOS DE LAVADO: lista de metaobjetos simbolo_lavado (codigo, nombre, pictograma)
+            washCare: metafield(namespace: "custom", key: "simbolos_lavado") {
+              references(first: 20) { nodes { ... on Metaobject { fields { key value } } } }
+            }
           }
         }
       }
@@ -430,6 +446,7 @@ async function getAllProducts() {
                         node.metafields.edges.map(m => [`${m.node.namespace}.${m.node.key}`, safeParse(m.node.value)])
                     ),
                     sizeGuide: parseSizeGuide(node.sizeGuide),
+                    washCare: parseWashCare(node.washCare),
                 });
             });
 
@@ -1035,13 +1052,20 @@ app.post("/api/ai/search", async (req, res) => {
         // no gastamos tokens en el resto de consultas.
         const recentUserText = [...(history || []).filter(m => m.role === "user").slice(-3).map(m => m.content), q].join(" ");
         const wantsSizeGuide = /talla|medida|gu[ií]a|dimensi|size|cintura|cadera|pecho|hombro|plantilla|\bmido\b|me (queda|vale|sirve)|ajuste|calzo|\bpie\b/i.test(recentUserText);
+        // 🧺 Igual con las instrucciones de lavado: solo cuando se pregunta por ellas.
+        const wantsWashCare = /\blav|lejí|leji|planch|secador|secar|seco\b|tintorer|centrifug|cuidad|limpi|mantenimiento|encog|desti[ñn]|\bwash|\bclean|\biron/i.test(recentUserText);
 
         // Generamos el texto que leerá la IA
         const productsContext = finalCandidatesList.map(p => {
             const colorOption = p.options ? p.options.find(o => o.name.match(/color|cor/i)) : null;
             const officialColors = colorOption ? colorOption.values.join(", ") : "Único";
             const sizeGuideText = wantsSizeGuide ? formatSizeGuide(p.sizeGuide) : "";
-            const detailsText = formatProductDetails(p) + (sizeGuideText ? `\n            - Guía de tallas (medidas de la prenda en cm; pecho, cintura y cadera son MEDIO contorno y entre paréntesis va el contorno completo): ${sizeGuideText}` : "");
+            const washCareText = wantsWashCare
+                ? (p.washCare?.length ? p.washCare.join("; ") : "SIN DATOS (este producto no tiene cargadas las instrucciones de lavado)")
+                : "";
+            const detailsText = formatProductDetails(p)
+                + (sizeGuideText ? `\n            - Guía de tallas (medidas de la prenda en cm; pecho, cintura y cadera son MEDIO contorno y entre paréntesis va el contorno completo): ${sizeGuideText}` : "")
+                + (washCareText ? `\n            - Cuidados de lavado: ${washCareText}` : "");
             const stockText = formatStockForAI(p.variants); // Generado con datos frescos
 
             // 🖼️ MAPA COLOR -> ID DE VARIANTE (para que la IA pueda pedir la imagen del color correcto)
@@ -1140,6 +1164,11 @@ app.post("/api/ai/search", async (req, res) => {
                         - Presenta siempre las cifras como "las medidas de la prenda según la guía de tallas".
                         - Si piden la tabla completa, preséntala en formato ordenado y breve (una línea por talla). Si quieres remitirle a la guía visual, dile que la encuentra en la página del producto, en la sección "Medidas del Producto". Nunca la llames "Ver Tallas" ni "guía de tallas visual".
                         - Disponibilidad de una talla = stock (regla 6); la guía solo dice cómo es cada talla, no si queda.
+
+                    6bis-2. 🧺 CUIDADOS DE LAVADO:
+                        - Si un producto trae "Cuidados de lavado", úsalos para responder cómo lavarlo, secarlo, plancharlo, etc. Repite las instrucciones tal cual, de forma clara (una por línea si son varias).
+                        - No añadas temperaturas, productos, programas ni consejos que no estén en esa lista (por ejemplo, sobre reimpermeabilizar o detergentes concretos).
+                        - Si pone "SIN DATOS", di que no tienes cargadas las instrucciones de lavado de ese producto y que puede consultarlas en la etiqueta interior de la prenda o escribiendo a info@izas-outdoor.com.
 
                     6ter. 🚚 GASTOS DE ENVÍO:
                         - Si preguntan si hay envío gratuito o cuánto cuesta el envío, responde con la FAQ de gastos de envío: gratis a partir de 80€ (80€ incluido), 4,99€ por debajo. NUNCA digas que no tienes los umbrales o que "depende": están en las FAQs.
