@@ -80,6 +80,19 @@ function escapeHtmlServer(value) {
         .replace(/'/g, "&#039;");
 }
 
+// Sesiones ya avisadas y cuándo. La comprobación y la marca van juntas y sin
+// esperas, así que dos peticiones simultáneas no pueden pasar las dos.
+// Al cerrar el agente la conversación se borra la marca (ver agent-close).
+const handoffNoticeSentAt = new Map();
+const HANDOFF_NOTICE_WINDOW_MS = 12 * 60 * 60 * 1000;
+function claimHandoffNotice(sessionId) {
+    const last = handoffNoticeSentAt.get(sessionId);
+    if (last && Date.now() - last < HANDOFF_NOTICE_WINDOW_MS) return false;
+    handoffNoticeSentAt.set(sessionId, Date.now());
+    if (handoffNoticeSentAt.size > 5000) handoffNoticeSentAt.delete(handoffNoticeSentAt.keys().next().value);
+    return true;
+}
+
 async function notifyAgentEmail(sessionId, lastMessage) {
     if (!process.env.RESEND_API_KEY) {
         console.warn("⚠️ RESEND_API_KEY no configurada: no se envía el aviso de derivación.");
@@ -855,6 +868,7 @@ app.post("/api/ai/search", async (req, res) => {
     // al agente). Solo guardamos el mensaje del cliente para que se vea en el
     // visualizador; no llamamos a OpenAI ni gastamos esa consulta.
     let previousCategory = null;
+    let closedByAgent = false; // el último marcador es un cierre: la anterior derivación ya terminó
     if (session_id) {
         const { data: existingSession } = await supabase
             .from('chat_sessions')
@@ -872,7 +886,7 @@ app.post("/api/ai/search", async (req, res) => {
         for (let i = storedConversation.length - 1; i >= 0; i--) {
             const c = storedConversation[i]?.content;
             if (typeof c !== 'string') continue;
-            if (c.startsWith(AGENT_CLOSE_MARKER)) { hasAgentTakenOver = false; break; }
+            if (c.startsWith(AGENT_CLOSE_MARKER)) { hasAgentTakenOver = false; closedByAgent = true; break; }
             if (c.startsWith(AGENT_MARKER)) { hasAgentTakenOver = true; break; }
         }
 
@@ -1336,7 +1350,12 @@ app.post("/api/ai/search", async (req, res) => {
         // Avisamos solo en el momento en que la conversación PASA a derivada
         // (no en cada mensaje mientras lo siga estando).
         if (newCategory === 'DERIVACION_HUMANA') customerEmail.markHandoff(currentSessionId);
-        if (newCategory === 'DERIVACION_HUMANA' && previousCategory !== 'DERIVACION_HUMANA') {
+        // Se avisa si la conversación PASA a derivada (o vuelve a pedirse agente
+        // después de que uno la cerrara). claimHandoffNotice evita el doble aviso
+        // cuando el cliente manda dos mensajes seguidos y las dos peticiones leen
+        // la conversación antes de que se guarde la primera.
+        const becomesHandoff = previousCategory !== 'DERIVACION_HUMANA' || closedByAgent;
+        if (newCategory === 'DERIVACION_HUMANA' && becomesHandoff && claimHandoffNotice(currentSessionId)) {
             notifyAgentEmail(currentSessionId, q);
         }
 
@@ -1497,6 +1516,9 @@ app.post("/api/chat/agent-close", async (req, res) => {
 
     const authorized = await verifyAgentToken(req);
     if (!authorized) return res.status(401).json({ error: "No autorizado" });
+
+    // Si después vuelve a pedir un agente, es una derivación nueva: se avisa otra vez.
+    handoffNoticeSentAt.delete(session_id);
 
     try {
         const { data: existing } = await supabase
